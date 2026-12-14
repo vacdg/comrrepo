@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ops Final Study Guide</title>
+<meta name="claude:search" content="A minimalist, pastel study guide for an operations management final. It has a master list of formulas (process analysis, Little’s Law, inventory turns, EOQ, newsvendor, risk pooling, queueing) and practice problems with step-by-step hints you reveal one at a time. Also a small newsvendor calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#fff;--card:#fff;--ink:#111;--mute:#777;--soft:#f4f4f4;--soft2:#e9e9e9;--line:#111;--inv:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0b;--card:#0b0b0b;--ink:#f2f2f2;--mute:#999;--soft:#1a1a1a;--soft2:#262626;--line:#f2f2f2;--inv:#0b0b0b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0b0b;--card:#0b0b0b;--ink:#f2f2f2;--mute:#999;--soft:#1a1a1a;--soft2:#262626;--line:#f2f2f2;--inv:#0b0b0b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:36px 18px 70px}
+h1{font-size:1.9rem;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:4px 0 22px}
+nav{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;color:var(--ink)}
+.tab,.chip{background:var(--bg);border:1.5px solid var(--line);border-radius:99px;padding:7px 16px;font-weight:600}
+.tab.on,.chip.on{background:var(--ink);color:var(--bg)}
+.chip{padding:4px 12px;font-size:.85rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+h2{font-size:1.1rem;margin:34px 0 10px;font-weight:800;padding-bottom:6px;border-bottom:1.5px solid var(--line)}
+.card{background:var(--card);border:1.5px solid var(--soft2);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.card b{font-weight:800}
+.f{font-family:ui-monospace,Menlo,monospace;background:var(--soft);border-radius:10px;padding:6px 10px;margin:6px 0;font-size:.92rem;overflow-x:auto;white-space:nowrap}
+.m{color:var(--mute);font-size:.92rem}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;border-radius:99px;padding:1px 9px;border:1.5px solid var(--line);margin-bottom:6px}
+.help{border-radius:12px;padding:8px 12px;margin-top:8px;font-size:.95rem;white-space:pre-line}
+.h{background:var(--soft)}.s{background:var(--soft2)}.a{background:var(--ink);color:var(--bg);font-weight:600}
+.go{background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 16px;font-weight:700;margin-top:10px}
+.go:disabled{opacity:.35;cursor:default}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+input{font:inherit;width:100%;padding:6px 10px;border-radius:10px;border:1.5px solid var(--soft2);background:var(--bg);color:var(--ink)}
+label{font-size:.8rem;color:var(--mute);font-weight:600}
+.out{margin-top:10px;font-weight:700}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Ops Final.</h1>
+<p class="sub">Every calculation in one place, then practice with hints that unfold one step at a time.</p>
+<nav><button class="tab on" data-t="f">Formulas</button><button class="tab" data-t="p">Practice</button></nav>
+
+<section id="f"></section>
+
+<section id="p" class="hide">
+<p class="m">Pick a topic. Try it on paper first, then reveal help one step at a time: hint, hint, steps, answer.</p>
+<div class="chips" id="chips"></div>
+<div id="probs"></div>
+</section>
+</main>
+<script>
+const F=[
+["Process analysis",[
+["Capacity rate","1 ÷ time per unit   (× number of workers)","How many units a station can do per hour. 10 sec each → 6/min → 360/hr."],
+["Bottleneck & process capacity","bottleneck = lowest capacity (or highest unit load)\nprocess capacity = bottleneck capacity","The slowest step sets the pace for everything. Speeding up other steps does nothing."],
+["Theoretical flow time","sum of all activity times","Fastest possible trip through the process, assuming zero waiting."],
+["Throughput rate","min(input rate, capacity rate)","What actually comes out. Limited by whichever is smaller."],
+["Utilization","throughput ÷ capacity   (≤ 100%)","How busy a resource is. Per resource: input rate ÷ its capacity."],
+["Implied utilization","input rate ÷ capacity rate   (can be > 100%)","Over 100% means demand beats capacity, so a line builds up."],
+["Unit load (several products)","unit load = Σ (units of product × minutes at that resource)","Add up each resource’s work for the whole product mix. Biggest total = bottleneck. Mix changes can move the bottleneck."],
+["Inventory build-up","change per period = input − capacity\navg inventory = area under the curve ÷ total time","Draw the queue over time. Slope = input − output. Area ÷ time = average line length."]]],
+["Little’s Law and turns",[
+["Little’s Law","I = R × T      T = I ÷ R      R = I ÷ T","I = average units inside, R = throughput rate, T = average time inside. Keep time units matching (days with per day)."],
+["Inventory turns","turns = COGS ÷ average inventory","How many times per year inventory is sold and replaced. Higher is better."],
+["Days of inventory","365 ÷ turns","Average days a unit sits before it sells."]]],
+["Inventory: EOQ (steady demand)",[
+["Holding cost","H = i × C","i = carrying cost % per year, C = unit cost."],
+["Economic order quantity","Q* = √( 2 × S × D ÷ H )","S = cost per order, D = annual demand. Balances ordering cost against holding cost."],
+["Orders per year / cycle","orders = D ÷ Q      time between orders = Q ÷ D","Cycle time in years. × 52 for weeks."],
+["Annual cost","TC = (Q ÷ 2) × H  +  (D ÷ Q) × S","Holding (avg inventory is Q/2) plus ordering. At Q*, the two parts are equal."],
+["Reorder point","ROP = demand per week × lead time in weeks","Place the next order when stock hits this."],
+["Cost of using the wrong Q","cost ratio = ½ × ( Q ÷ Q* + Q* ÷ Q )","EOQ is forgiving. Even a big mistake only raises cost a little."]]],
+["Inventory: newsvendor (uncertain demand)",[
+["Costs","Cu (underage) = price − cost\nCo (overage) = cost − salvage","Cu = profit lost per unit you could have sold. Co = loss per unit left over."],
+["Critical ratio","CR = Cu ÷ (Cu + Co)","Target chance of not running out."],
+["Discrete demand","S* = smallest S whose CDF ≥ CR","Build a cumulative probability column, pick the first row that reaches CR."],
+["Normal demand","z = NORMSINV(CR)      S* = μ + z × σ","Use the normal table (z ↔ probability) or the calculator below."],
+["Overbooking / protecting seats","Same model. Overbooking: Cu = price of an empty seat, Co = bump cost.\nProtect seats: Cu = full − discount fare, Co = discount fare","Overbook by μ + zσ of no-shows. Protect μ + zσ seats for late high fares."],
+["Risk pooling","σ combined = √( σ₁² + σ₂² )      means just add","Pooled stock is lower because variation partly cancels. Bigger savings with more locations."]]],
+["Variability and queues",[
+["Exponential distribution","P(X ≤ x) = 1 − e^(−λx)     mean = σ = 1/λ     CV = 1","Used for random arrival gaps and service times."],
+["Single server queue (Poisson in, exponential service)","λ = arrival rate, μ = service rate, ρ = λ ÷ μ\nLq = ρ² ÷ (1 − ρ)      Wq = Lq ÷ λ\nW = Wq + 1 ÷ μ      L = λ × W","As utilization nears 100% the line explodes. Less variability or more capacity both shrink the queue."]]]
+];
+const P=[
+["Process","A burger line has stations taking 8, 10, 8, 6, 2, 2 seconds (one worker each). What is the process capacity per hour and the theoretical flow time?",["Capacity is 3600 ÷ time for each station.","The slowest station (longest time) is the bottleneck."],"Station rates per hour: 450, 360, 450, 600, 1800, 1800.\nBottleneck is the 10 sec toasting step. Flow time = 8+10+8+6+2+2.","360 orders/hr, flow time 36 sec."],
+["Process","Customers arrive at 30/hr until 9:30, then 15/hr. A counter serves 20/hr, starting at 9. People line up from 8:30. Find the line length at 9:00, 9:30, 10:30 and when it empties.",["Line change per hour = arrivals − service. Do each time block separately.","From 8:30 to 9:00 nobody is being served."],"8:30–9:00: +30/hr for 0.5 hr → 15\n9:00–9:30: +10/hr for 0.5 hr → 20\n9:30–10:30: −5/hr for 1 hr → 15\nAfter: −20/hr, so 15 ÷ 20 = 0.75 hr","15, 20, 15 people; empty at 11:15."],
+["Process","(Continued) Using the line from the farm market: find the average number in line, then the average time in line.",["Average = area under the line graph ÷ total time (8:30 to 11:15 = 2.75 hr).","Total customers served = 30 (first hour) + 15 (second hour) = 45. Then use Little’s Law."],"Areas of the four pieces: 3.75 + 8.75 + 17.5 + 5.625 = 35.625\nI = 35.625 ÷ 2.75 = 12.95\nR = 45 ÷ 2.75 = 16.36/hr\nT = I ÷ R","About 12.95 people on average; about 0.79 hr ≈ 47.5 min each."],
+["Process","A bagel shop makes 30 grilled cheddar, 110 veggie, 40 cream cheese bagels a day (10 hr, one worker per step). Times: cut 3, grill 10, veggie 5, cream cheese 4, wrap 2 min. Can it meet demand?",["Cut and wrap apply to all 180 bagels. Grill applies to 30 bagels. Veggies is used by the cheddar and veggie bagels. Cream cheese applies to the 40 cream cheese bagels.","Compare each resource’s total minutes needed to the 600 minutes available."],"Cut 180×3 = 540\nGrill 30×10 = 300\nVeggies (30+110)×5 = 700\nCream cheese 40×4 = 160\nWrap 180×2 = 360","Bottleneck is Veggies: needs 700 min but only 600 available. Demand cannot be fully met (needs 11.67 hr)."],
+["Little","Caroline’s wine rack holds 240 bottles and is on average 2/3 full. She buys about 8 bottles a month. On average how long does a bottle stay in her cellar?",["I = average inventory, R = bottles per year.","Convert 8 per month to per year first."],"I = 240 × 2/3 = 160\nR = 8 × 12 = 96 per year\nT = I ÷ R","About 1.67 years."],
+["Little","A doughnut shop’s line averages 10 customers, and it takes you about 3 min in and out. Each customer spends $5. Estimate revenue per hour.",["Little’s Law gives the arrival rate R = I ÷ T.","Convert minutes to hours at the end."],"R = 10 ÷ 3 per min = 200 customers/hr\nRevenue = 200 × $5","About $1,000 per hour."],
+["Little","BC reports 414 patients waiting on average, 64 days average wait, and 3.5 surgeries a day. Are these consistent?",["Use two numbers to predict the third.","T = I ÷ R."],"T = 414 ÷ 3.5 = 118.3 days, not 64.","Not consistent with Little’s Law."],
+["Little","Progressive Insurance handles 10,000 claims/day. Average processing time falls from 8.5 days to 1 day. Each claim in process costs $28/day. Daily savings?",["Compute average claims in process before and after (I = R × T).","Savings = drop in claims in process × $28."],"Before: 10,000 × 8.5 = 85,000\nAfter: 10,000 × 1 = 10,000\nDrop = 75,000 claims","75,000 × $28 = $2.1 million per day."],
+["Turns","K-Mart: COGS $29,732M, inventory $6,500M. Walmart: COGS $129,664M, inventory $19,793M. Who manages inventory better?",["Turns = COGS ÷ inventory.","Higher turns (fewer days on hand) is better."],"K-Mart: 29,732 ÷ 6,500 = 4.57 turns → 365 ÷ 4.57 = 79.8 days\nWalmart: 129,664 ÷ 19,793 = 6.55 turns → 365 ÷ 6.55 = 55.7 days","Walmart turns inventory faster, so it is the stronger operator."],
+["EOQ","shoeme.ca sells 20,000 Birkenstocks a year. Holding cost is $10 per pair per year, and each order costs $1,200. How much per order, and how many orders a year?",["S = 1200, D = 20,000, H = 10.","Orders per year = D ÷ Q."],"Q* = √(2 × 1200 × 20,000 ÷ 10) = √4,800,000","Q* ≈ 2,191 pairs; about 9.1 orders per year."],
+["EOQ","An item costs $10, ordering costs $250, holding is 33% of item cost per year, lead time 1 week, 50 selling weeks, annual demand 25,750. Find Q*, reorder point and annual holding and ordering costs.",["H = 0.33 × 10 = 3.30.","Weekly demand = 25,750 ÷ 50."],"Q* = √(2 × 250 × 25,750 ÷ 3.3) ≈ 1,975\nROP = 515 per week × 1 week\nHolding = (1975 ÷ 2) × 3.3\nOrdering = (25,750 ÷ 1975) × 250","Q* ≈ 1,975; reorder at 515; holding ≈ $3,259 and ordering ≈ $3,259 (total ≈ $6,518). If you pay on shipment (you own stock in transit), holding is (Q/2 + D × lead time) × H ≈ $4,959."],
+["EOQ","Bolts used at 60/week cost $0.02 each. Ordering costs $12, annual interest rate is 25%. Optimal order size and time between orders? (Use 52 weeks.)",["D = 60 × 52. H = 0.25 × 0.02 = $0.005.","Time between orders = Q ÷ D."],"D = 3,120\nQ* = √(2 × 12 × 3120 ÷ 0.005) = √14,976,000","Q* ≈ 3,870 bolts, about every 64.5 weeks (1.24 years). Annual holding ≈ $9.67 and ordering ≈ $9.67 (total ≈ $19.34)."],
+["EOQ","Bolts again: you planned for 60 a week, but real demand is 120 a week (a 100% forecast error). If you still order the old Q* (3,870), what is the annual cost? What would the best order size cost? How much more did the error cost you?",["True D = 120 × 52 = 6,240. Cost = (Q ÷ 2) × H + (D ÷ Q) × S.","Recompute Q* with the true D to get the best possible cost."],"Old Q: holding 9.67 + ordering (6240 ÷ 3870) × 12 = 19.34 → 29.02\nBest Q* = √(2 × 12 × 6240 ÷ 0.005) = 5,473 → 13.68 + 13.68 = 27.36\nIncrease = (29.02 − 27.36) ÷ 27.36","Old Q costs about $29.02 vs $27.36 at the best Q, only about 6% more. EOQ is robust to forecast errors."],
+["Newsvendor","Cu = 3, Co = 1. Demand: 1 (10%), 2 (40%), 3 (30%), 4 (20%). What is the best stock level?",["CR = Cu ÷ (Cu + Co).","Cumulative probabilities: 0.1, 0.5, 0.8, 1.0."],"CR = 3 ÷ 4 = 0.75\nFirst cumulative value ≥ 0.75 is 0.8, at demand 3.","S* = 3 (expected cost 1.2)."],
+["Newsvendor","Sally makes shirts for $8, sells for $20, leftovers go for $4. Demand: 300 (5%), 400 (10%), 500 (40%), 600 (30%), 700 (10%), 800 (5%). How many to make?",["Cu = 20 − 8, Co = 8 − 4.","Build the cumulative column: 0.05, 0.15, 0.55, 0.85, 0.95, 1."],"Cu = 12, Co = 4, CR = 12 ÷ 16 = 0.75\nFirst cumulative ≥ 0.75 is 0.85 at 600.","Make 600 shirts."],
+["Newsvendor","Lions T-shirts: demand normal with mean 1,000 and σ 200. Cost $10, price $15, salvage $8. How many to buy?",["Cu = 5, Co = 2.","z for CR ≈ 0.714 is about 0.57. Use the table or calculator."],"CR = 5 ÷ 7 = 0.714\nz ≈ 0.57\nS = 1000 + 0.57 × 200","About 1,113–1,114 shirts."],
+["Newsvendor","Supermarket lettuce costs $4 a box, sells for $10, leftovers go for $1.50. Demand is normal, mean 250, σ 34. How many boxes?",["Cu = 10 − 4, Co = 4 − 1.5.","CR = 6 ÷ 8.5 ≈ 0.706, so z ≈ 0.54."],"S = 250 + 0.54 × 34 = 250 + 18.4","About 268 boxes."],
+["Newsvendor","A hotel expects last-minute cancellations with mean 5 and σ 3 (normal). A room earns $80. Finding a bumped guest another room costs $200. How many reservations to overbook?",["Underage: a cancellation you did not plan for loses $80. Overage: bumping costs $200.","CR = 80 ÷ 280 = 0.286, so z ≈ −0.57."],"S = 5 + (−0.566) × 3 = 5 − 1.7 = 3.3","Overbook by about 3 rooms."],
+["Newsvendor","A Vancouver to Montreal flight has 200 seats, tickets are $475, and no-shows are normal with mean 30 and σ 15. A bumped passenger costs $800 on top of the refund. What is the maximum number of reservations to accept?",["Underage (an empty seat) costs $475. Overage (a bumped passenger) costs $800.","CR = 475 ÷ 1275 = 0.3725, so z ≈ −0.32. Then add the result to 200 seats."],"Overbook = 30 + (−0.32) × 15 = 25.2\nReservations = 200 + 25.2","About 225 reservations."],
+["Newsvendor","Air Canada flight, 200 seats. Late business travellers pay $750 with demand normal (mean 75, σ 25). Early leisure fare is $350. How many seats should be saved for business travellers?",["Cu = 750 − 350 (lost upgrade). Co = 350 (empty seat that could have sold at the discount fare).","CR = 400 ÷ 750 = 0.533, z ≈ 0.08."],"S = 75 + 0.084 × 25","Protect about 77 seats."],
+["Newsvendor","A paper costs $0.20 to print. Safeway pays $0.75 and sells at $1. Leftovers are worth $0 (assumed). Demand normal, mean 100, σ 30. (a) What does Safeway order? (b) What maximizes total supply chain profit?",["(a) Safeway: Cu = 1 − 0.75, Co = 0.75.","(b) Whole chain: Cu = 1 − 0.20, Co = 0.20 (its real cost)."],"(a) CR = 0.25, z ≈ −0.67 → 100 − 20\n(b) CR = 0.8, z ≈ 0.84 → 100 + 25","(a) about 80 papers. (b) about 125 papers. Safeway alone orders less than the chain would want."],
+["Pooling","Two stores each have demand N(10,000, 2,000), independent, stocked to 3 standard deviations. Compare separate stock with one shared warehouse.",["Separate: 10,000 + 3 × 2,000 each.","Combined σ = √(2000² + 2000²)."],"Separate total = 2 × 16,000 = 32,000\nCombined mean 20,000, σ = 2,829\nStock = 20,000 + 3 × 2,829 = 28,487","Pooling saves about 3,513 units at the same service level."],
+["Queues","Benny’s one-chair barbershop gets 2 customers/hr (random). A haircut takes 20 min on average. Find the average number waiting, wait time, time in shop, and utilization.",["λ = 2/hr and μ = 3/hr, so ρ = λ ÷ μ.","Lq = ρ² ÷ (1 − ρ), then divide by λ for time."],"ρ = 2/3\nLq = (4/9) ÷ (1/3) = 1.33\nWq = 1.33 ÷ 2 = 0.667 hr\nW = 40 + 20 min","1.33 waiting, wait 40 min, time in shop 60 min, utilization 66.7%."],
+["Queues","A call centre has very high utilization and highly variable call lengths. Should it hire more operators or reduce variability? Which one also reduces the need for extra capacity?",["Both shrink the line. Think about what each does to ρ and to the variability term.","Lower variability means each unit of capacity works better."],"Hiring raises capacity, which lowers utilization.\nLess variability shortens waits at the same utilization.","Both cut the number on hold. Reducing variability reduces how much capacity you need to add."],
+["Exponential","Wait times are exponential with λ = 3 per minute. What is the average wait, and the probability of waiting more than 30 seconds?",["Mean = 1/λ. 30 seconds = 0.5 min.","P(X > x) = e^(−λx)."],"Mean = 1/3 min\nP = e^(−3 × 0.5) = e^(−1.5)","20 seconds on average; probability ≈ 0.223."]
+];
+const $=s=>document.querySelector(s);
+$('#f').innerHTML=F.map(([g,items])=>`<h2>${g}</h2>`+items.map(([n,f,m])=>`<div class="card"><b>${n}</b><div class="f">${f.split("\n").join("<br>")}</div><div class="m">${m}</div></div>`).join("")).join("")+
+`<h2>Newsvendor calculator</h2><div class="card"><div class="calc"><div><label>Cu</label><input id="cu" type="number" value="5"></div><div><label>Co</label><input id="co" type="number" value="2"></div><div><label>Mean</label><input id="mu" type="number" value="1000"></div><div><label>Std dev</label><input id="sd" type="number" value="200"></div></div><div class="out" id="out"></div></div>`;
+function cdf(z){const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function inv(p){let lo=-6,hi=6;for(let i=0;i<60;i++){const m=(lo+hi)/2;cdf(m)<p?lo=m:hi=m}return(lo+hi)/2}
+function calc(){const cu=+$('#cu').value,co=+$('#co').value,mu=+$('#mu').value,sd=+$('#sd').value,cr=cu/(cu+co),z=inv(cr);$('#out').textContent=`CR = ${cr.toFixed(3)}   z = ${z.toFixed(2)}   S* = ${(mu+z*sd).toFixed(1)}`}
+document.querySelectorAll('.calc input').forEach(i=>i.oninput=calc);calc();
+const topics=["All",...new Set(P.map(p=>p[0]))];let cur="All";
+function drawChips(){$('#chips').innerHTML=topics.map(t=>`<button class="chip${t===cur?" on":""}" data-c="${t}">${t}</button>`).join("");document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cur=b.dataset.c;drawChips();drawP()})}
+function drawP(){const L=P.filter(p=>cur==="All"||p[0]===cur);$('#probs').innerHTML=L.map(([t,q,h,s,a],i)=>`<div class="card" data-i="${i}"><span class="tag">${t}</span><div>${q}</div><div class="log"></div><button class="go">Show hint 1</button></div>`).join("");
+document.querySelectorAll('#probs .card').forEach((c,i)=>{const [,,h,s,a]=L[i];const steps=[["h","Hint 1: "+h[0]],["h","Hint 2: "+h[1]],["s","Steps:\n"+s],["a","Answer: "+a]];let k=0;const b=c.querySelector('.go'),log=c.querySelector('.log');
+b.onclick=()=>{const[x,txt]=steps[k++];log.insertAdjacentHTML('beforeend',`<div class="help ${x}"></div>`);log.lastChild.textContent=txt;b.textContent=k<3?"Show hint 2":k<4?"Show steps":"Show answer";if(k===1)b.textContent="Show hint 2";if(k===2)b.textContent="Show steps";if(k===3)b.textContent="Show answer";if(k>=4){b.textContent="Done ✓";b.disabled=true}}})}
+drawChips();drawP();
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));$('#f').classList.toggle('hide',b.dataset.t!=='f');$('#p').classList.toggle('hide',b.dataset.t!=='p')});
+</script>
+</body>
+</html>
